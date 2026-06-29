@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neo4j x Bhanu Excalibur · Proof of Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:    #060608;
+  --bg2:   #0a0b0f;
+  --bg3:   #0f1015;
+  --bg4:   #14161d;
+  --bg5:   #1a1c25;
+  --bdr:   rgba(255,255,255,0.055);
+  --bmd:   rgba(255,255,255,0.10);
+  --blg:   rgba(255,255,255,0.18);
+  --t1:    #e8ecf4;
+  --t2:    #7b859e;
+  --t3:    #3d4560;
+
+  /* Neo4j teal/cyan brand */
+  --ac:    #00c4c4;
+  --acd:   rgba(0,196,196,0.10);
+  --acg:   rgba(0,196,196,0.18);
+  --act:   #40d8d8;
+  --ac2:   #018bfb;
+  --ac2d:  rgba(1,139,251,0.10);
+  --ac2t:  #4aaeff;
+
+  /* semantic */
+  --grn:   #22d68e;
+  --grnd:  rgba(34,214,142,0.09);
+  --amb:   #f5a623;
+  --ambd:  rgba(245,166,35,0.09);
+  --red:   #f0614c;
+  --redd:  rgba(240,97,76,0.09);
+  --pur:   #a78bfa;
+  --purd:  rgba(167,139,250,0.09);
+
+  --radius:  8px;
+  --radius-lg: 14px;
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:60px;}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:16px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.020'/%3E%3C/svg%3E");
+}
+
+#rbar{position:fixed;top:0;left:0;height:2px;background:var(--ac);z-index:999;width:0;transition:width .08s linear;}
+
+/* ===== NAV ===== */
+.nav{
+  position:sticky;top:0;z-index:400;
+  background:rgba(6,6,8,0.94);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--bdr);
+  padding:0 5vw;
+}
+.nav-i{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  height:58px;gap:16px;
+}
+.nav-brand{
+  font-family:'JetBrains Mono',monospace;font-size:11.5px;
+  color:var(--t3);letter-spacing:0.05em;flex-shrink:0;
+  display:flex;align-items:center;gap:10px;
+}
+.nav-brand .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--ac);
+  box-shadow:0 0 8px var(--ac);
+}
+.nav-brand b{color:var(--act);}
+.nav-links{display:flex;gap:2px;flex-wrap:wrap;}
+.nl{
+  font-size:12px;font-weight:500;padding:5px 13px;
+  border-radius:100px;border:1px solid transparent;
+  color:var(--t2);text-decoration:none;transition:all 0.14s;white-space:nowrap;
+}
+.nl:hover{border-color:var(--bdr);color:var(--t1);}
+.nl.hi{background:var(--ac);border-color:var(--ac);color:#000;font-weight:600;}
+.nl.hi:hover{opacity:0.85;}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;flex-shrink:0;}
+.hbg span{display:block;width:20px;height:1.5px;background:var(--t2);border-radius:2px;transition:all .2s;}
+
+/* ===== HERO ===== */
+.hero{
+  min-height:100vh;display:flex;align-items:center;
+  position:relative;overflow:hidden;
+  padding:80px 5vw 60px;
+}
+.hero-inner{
+  max-width:1200px;margin:0 auto;width:100%;
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;
+}
+.hero-text{position:relative;z-index:2;}
+.hero-kicker{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--ac);letter-spacing:0.12em;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;margin-bottom:20px;
+}
+.hero-kicker::before{content:'';display:block;width:24px;height:1px;background:var(--ac);}
+.hero-h{
+  font-family:'Epilogue',sans-serif;
+  font-size:clamp(2.2rem,3.5vw,3.4rem);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-0.02em;
+  margin-bottom:22px;
+  color:var(--t1);
+}
+.hero-h em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--ac),var(--ac2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1rem;color:var(--t2);line-height:1.75;
+  max-width:420px;margin-bottom:32px;
+}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;padding:10px 22px;
+  border-radius:100px;text-decoration:none;transition:all .15s;
+  border:1px solid transparent;cursor:pointer;
+}
+.btn-p{background:var(--ac);color:#000;border-color:var(--ac);}
+.btn-p:hover{opacity:0.85;transform:translateY(-1px);}
+.btn-s{background:transparent;color:var(--t1);border-color:var(--bmd);}
+.btn-s:hover{border-color:var(--blg);background:rgba(255,255,255,0.04);}
+
+/* ===== GRAPH CANVAS HERO ===== */
+.hero-graph{
+  position:relative;width:100%;height:480px;
+  display:flex;align-items:center;justify-content:center;
+}
+#graph-svg{
+  width:100%;height:100%;
+  cursor:crosshair;
+}
+.graph-label{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--t3);letter-spacing:0.08em;
+  background:var(--bg2);border:1px solid var(--bdr);
+  padding:4px 12px;border-radius:100px;
+  white-space:nowrap;
+}
+.graph-tooltip{
+  position:absolute;pointer-events:none;
+  background:var(--bg4);border:1px solid var(--bmd);
+  padding:8px 14px;border-radius:8px;
+  font-size:12px;color:var(--t1);
+  font-family:'JetBrains Mono',monospace;
+  opacity:0;transition:opacity .15s;
+  white-space:nowrap;z-index:10;
+}
+
+/* ===== SECTIONS ===== */
+.sec{padding:80px 5vw;position:relative;z-index:1;}
+.sec-inner{max-width:1200px;margin:0 auto;}
+.sec-kicker{
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  color:var(--ac);letter-spacing:0.12em;text-transform:uppercase;
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+}
+.sec-kicker::before{content:'';display:block;width:20px;height:1px;background:var(--ac);}
+.sec-h{
+  font-family:'Epilogue',sans-serif;
+  font-size:clamp(1.6rem,2.5vw,2.2rem);
+  font-weight:800;letter-spacing:-0.02em;line-height:1.15;
+  margin-bottom:14px;color:var(--t1);
+}
+.sec-sub{font-size:0.95rem;color:var(--t2);max-width:580px;line-height:1.75;margin-bottom:48px;}
+.divider{height:1px;background:var(--bdr);max-width:1200px;margin:0 auto;}
+
+/* ===== MESSAGING AUDIT ===== */
+.audit-grid{display:grid;gap:16px;}
+.audit-item{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);overflow:hidden;
+  transition:border-color .15s;
+}
+.audit-item:hover{border-color:var(--bmd);}
+.audit-tabs{display:flex;border-bottom:1px solid var(--bdr);}
+.atab{
+  flex:1;padding:10px 0;text-align:center;
+  font-family:'JetBrains Mono',monospace;font-size:10.5px;
+  letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--t3);cursor:pointer;transition:all .15s;
+  border:none;background:none;
+}
+.atab.active{color:var(--ac);border-bottom:2px solid var(--ac);background:var(--acd);}
+.atab:hover:not(.active){color:var(--t2);}
+.audit-content{padding:24px 28px;}
+.audit-tag{
+  display:inline-block;
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  letter-spacing:0.1em;text-transform:uppercase;
+  padding:3px 9px;border-radius:4px;margin-bottom:14px;
+}
+.tag-before{background:var(--redd);color:var(--red);border:1px solid rgba(240,97,76,0.2);}
+.tag-after{background:var(--acd);color:var(--ac);border:1px solid rgba(0,196,196,0.2);}
+.audit-copy{font-size:1rem;color:var(--t1);line-height:1.65;font-style:italic;}
+.audit-note{margin-top:14px;font-size:0.82rem;color:var(--t2);font-family:'JetBrains Mono',monospace;}
+.audit-label{
+  padding:14px 28px;background:var(--bg2);
+  border-bottom:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.audit-label-text{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--t3);letter-spacing:0.06em;
+}
+.audit-label-badge{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  padding:2px 8px;border-radius:4px;background:var(--bg4);
+  color:var(--t2);border:1px solid var(--bdr);
+  white-space:nowrap;
+}
+.audit-hidden{display:none;}
+
+/* ===== MARKET MAP ===== */
+.market-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;
+  margin-bottom:32px;
+}
+.market-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:24px;
+  transition:all .18s;
+}
+.market-card:hover{border-color:var(--bmd);transform:translateY(-2px);}
+.market-card.primary{border-color:var(--ac);background:linear-gradient(145deg,var(--acd),var(--bg3));}
+.mc-icon{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;margin-bottom:14px;
+}
+.mc-label{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--t3);letter-spacing:0.1em;text-transform:uppercase;
+  margin-bottom:8px;
+}
+.mc-title{
+  font-family:'Epilogue',sans-serif;font-size:1rem;
+  font-weight:700;color:var(--t1);margin-bottom:8px;
+}
+.market-card.primary .mc-title{color:var(--act);}
+.mc-desc{font-size:0.84rem;color:var(--t2);line-height:1.6;}
+.market-card.primary .mc-desc{color:var(--t1);}
+
+/* ===== ENABLEMENT SYSTEM ===== */
+.enablement-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.en-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:28px;
+  transition:border-color .15s;
+}
+.en-card:hover{border-color:var(--bmd);}
+.en-num{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--t3);letter-spacing:0.06em;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.en-num::after{content:'';flex:1;height:1px;background:var(--bdr);}
+.en-h{
+  font-family:'Epilogue',sans-serif;font-size:1.05rem;
+  font-weight:700;color:var(--t1);margin-bottom:10px;
+}
+.en-desc{font-size:0.85rem;color:var(--t2);line-height:1.65;margin-bottom:16px;}
+.en-items{display:flex;flex-direction:column;gap:6px;}
+.en-item{
+  display:flex;align-items:flex-start;gap:9px;
+  font-size:0.82rem;color:var(--t2);
+}
+.en-item::before{
+  content:'';flex-shrink:0;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--ac);margin-top:7px;
+}
+
+/* ===== OBJECTION HANDLER ===== */
+.obj-list{display:flex;flex-direction:column;gap:12px;}
+.obj-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);overflow:hidden;
+  transition:border-color .15s;
+}
+.obj-card:hover{border-color:var(--bmd);}
+.obj-trigger{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:18px 24px;background:none;border:none;cursor:pointer;
+  text-align:left;gap:16px;
+}
+.obj-q{font-size:0.9rem;color:var(--t1);font-weight:500;line-height:1.4;}
+.obj-arrow{
+  flex-shrink:0;width:22px;height:22px;
+  border:1px solid var(--bmd);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;color:var(--t2);font-size:12px;
+}
+.obj-card.open .obj-arrow{transform:rotate(180deg);border-color:var(--ac);color:var(--ac);}
+.obj-answer{
+  max-height:0;overflow:hidden;transition:max-height .28s ease;
+}
+.obj-card.open .obj-answer{max-height:300px;}
+.obj-answer-inner{
+  padding:0 24px 20px;
+  border-top:1px solid var(--bdr);
+  padding-top:16px;
+}
+.obj-tag{
+  display:inline-block;font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.1em;text-transform:uppercase;padding:2px 8px;border-radius:4px;
+  margin-bottom:10px;
+}
+.tag-tc{background:var(--grnd);color:var(--grn);border:1px solid rgba(34,214,142,.2);}
+.tag-comp{background:var(--ac2d);color:var(--ac2t);border:1px solid rgba(1,139,251,.2);}
+.tag-arch{background:var(--purd);color:var(--pur);border:1px solid rgba(167,139,250,.2);}
+.tag-price{background:var(--ambd);color:var(--amb);border:1px solid rgba(245,166,35,.2);}
+.obj-response{font-size:0.86rem;color:var(--t2);line-height:1.7;}
+.obj-response strong{color:var(--t1);}
+
+/* ===== DEVELOPER NARRATIVE ===== */
+.dn-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;}
+.dn-left{}
+.dn-stages{display:flex;flex-direction:column;gap:0;}
+.stage{
+  display:flex;gap:18px;padding:18px 0;
+  border-bottom:1px solid var(--bdr);
+  cursor:pointer;transition:all .15s;
+}
+.stage:last-child{border-bottom:none;}
+.stage:hover .stage-num{background:var(--acd);border-color:var(--ac);color:var(--act);}
+.stage.active .stage-num{background:var(--ac);border-color:var(--ac);color:#000;}
+.stage-num{
+  flex-shrink:0;width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--bdr);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--t3);transition:all .15s;margin-top:2px;
+}
+.stage-text{}
+.stage-title{font-size:0.9rem;font-weight:600;color:var(--t1);margin-bottom:4px;}
+.stage-sub{font-size:0.82rem;color:var(--t2);line-height:1.55;}
+.dn-right{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:28px;
+  position:sticky;top:80px;
+}
+.dn-detail-tag{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--ac);margin-bottom:14px;
+}
+.dn-detail-h{
+  font-family:'Epilogue',sans-serif;font-size:1.1rem;
+  font-weight:700;color:var(--t1);margin-bottom:10px;
+}
+.dn-detail-body{font-size:0.86rem;color:var(--t2);line-height:1.7;margin-bottom:20px;}
+.dn-detail-assets{display:flex;flex-direction:column;gap:8px;}
+.asset-row{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;border-radius:8px;
+  background:var(--bg4);border:1px solid var(--bdr);
+  font-size:0.8rem;color:var(--t2);
+}
+.asset-row .badge{
+  font-family:'JetBrains Mono',monospace;font-size:9px;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;
+  background:var(--acd);color:var(--act);
+  border:1px solid rgba(0,196,196,.15);flex-shrink:0;
+}
+.asset-row .badge.grn{background:var(--grnd);color:var(--grn);border-color:rgba(34,214,142,.15);}
+.asset-row .badge.pur{background:var(--purd);color:var(--pur);border-color:rgba(167,139,250,.15);}
+.asset-row .badge.amb{background:var(--ambd);color:var(--amb);border-color:rgba(245,166,35,.15);}
+
+/* ===== WIN/LOSS ===== */
+.wl-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px;}
+.wl-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:24px;
+}
+.wl-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;
+}
+.wl-title{font-family:'Epilogue',sans-serif;font-size:1rem;font-weight:700;color:var(--t1);}
+.wl-badge{
+  font-family:'JetBrains Mono',monospace;font-size:9.5px;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:3px 9px;border-radius:4px;
+}
+.wl-badge.win{background:var(--grnd);color:var(--grn);border:1px solid rgba(34,214,142,.2);}
+.wl-badge.loss{background:var(--redd);color:var(--red);border:1px solid rgba(240,97,76,.2);}
+.wl-pattern{
+  display:flex;flex-direction:column;gap:8px;
+}
+.wl-row{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:0.83rem;color:var(--t2);line-height:1.55;
+}
+.wl-row .dot-win{flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--grn);margin-top:6px;}
+.wl-row .dot-loss{flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--red);margin-top:6px;}
+.wl-row strong{color:var(--t1);}
+
+.insight-bar{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:24px 28px;
+  display:flex;align-items:flex-start;gap:20px;
+}
+.insight-icon{
+  flex-shrink:0;width:36px;height:36px;
+  border-radius:8px;background:var(--acd);
+  border:1px solid rgba(0,196,196,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+}
+.insight-text{font-size:0.86rem;color:var(--t2);line-height:1.65;}
+.insight-text strong{color:var(--t1);}
+
+/* ===== OTHER WORK ===== */
+.ow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.ow-card{
+  background:var(--bg3);border:1px solid var(--bdr);
+  border-radius:var(--radius-lg);padding:24px;
+  text-decoration:none;transition:all .18s;display:block;
+}
+.ow-card:hover{border-color:var(--bmd);transform:translateY(-2px);background:var(--bg4);}
+.ow-co{
+  font-family:'Epilogue',sans-serif;font-size:1rem;
+  font-weight:700;color:var(--t1);margin-bottom:8px;
+}
+.ow-role{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--ac);letter-spacing:0.08em;margin-bottom:12px;
+  text-transform:uppercase;
+}
+.ow-desc{font-size:0.83rem;color:var(--t2);line-height:1.6;}
+.ow-arrow{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.8rem;color:var(--t3);margin-top:16px;
+  transition:color .15s;
+}
+.ow-card:hover .ow-arrow{color:var(--ac);}
+
+/* ===== FOOTER ===== */
+.footer{
+  padding:40px 5vw;border-top:1px solid var(--bdr);
+  position:relative;z-index:1;
+}
+.footer-i{
+  max-width:1200px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.footer-brand{
+  font-family:'JetBrains Mono',monospace;font-size:11px;
+  color:var(--t3);letter-spacing:0.06em;
+}
+.footer-brand b{color:var(--act);}
+.footer-links{display:flex;gap:8px;flex-wrap:wrap;}
+.fl{
+  font-size:12px;font-weight:500;padding:6px 14px;
+  border-radius:100px;border:1px solid var(--bdr);
+  color:var(--t2);text-decoration:none;transition:all .15s;
+}
+.fl:hover{border-color:var(--bmd);color:var(--t1);}
+.fl.primary{background:var(--ac);border-color:var(--ac);color:#000;font-weight:600;}
+.fl.primary:hover{opacity:0.85;}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:40px;}
+  .hero-graph{height:360px;order:-1;}
+  .market-grid{grid-template-columns:1fr 1fr;}
+  .enablement-grid{grid-template-columns:1fr;}
+  .wl-grid{grid-template-columns:1fr;}
+  .dn-grid{grid-template-columns:1fr;}
+  .dn-right{position:static;}
+  .ow-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:600px){
+  .market-grid{grid-template-columns:1fr;}
+  .ow-grid{grid-template-columns:1fr;}
+  .hero{padding:60px 5vw 40px;}
+  .hbg{display:flex;}
+  .nav-links{display:none;position:absolute;top:58px;left:0;right:0;
+    flex-direction:column;background:var(--bg2);border-bottom:1px solid var(--bdr);
+    padding:12px 5vw;gap:4px;z-index:300;}
+  .nav-links.open{display:flex;}
+  .nl{border-radius:8px;padding:10px 14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="rbar"></div>
+
+<nav class="nav">
+  <div class="nav-i">
+    <div class="nav-brand">
+      <div class="dot"></div>
+      neo4j × <b>bhanu excalibur</b>
+    </div>
+    <div class="nav-links" id="navlinks">
+      <a class="nl" href="#messaging">Messaging</a>
+      <a class="nl" href="#market">Market View</a>
+      <a class="nl" href="#enablement">Enablement</a>
+      <a class="nl" href="#objections">Objections</a>
+      <a class="nl" href="#developer">Dev Narrative</a>
+      <a class="nl" href="#winloss">Win/Loss</a>
+      <a class="nl" href="#learned">Research Notes</a>
+      <a class="nl" href="#other">Other Work</a>
+      <a class="nl hi" href="https://drive.google.com/file/d/1bhmSp-T24a-7lkrybnNcMJETjWK0jlMi/view" target="_blank">Resume</a>
+    </div>
+    <button class="hbg" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-kicker">Graph Intelligence Platform</div>
+      <h1 class="hero-h">
+        AI that reasons.<br>
+        Not just <em>retrieves.</em>
+      </h1>
+      <p class="hero-sub">
+        A positioning and enablement brief for Neo4j's AI capabilities, integration ecosystem, and the developer narrative that earns trust before the first sales call.
+      </p>
+      <div class="hero-ctas">
+        <a href="#messaging" class="btn btn-p">See the work</a>
+        <a href="https://bhanuexcalibur.github.io" target="_blank" class="btn btn-s">Portfolio</a>
+      </div>
+    </div>
+    <div class="hero-graph">
+      <svg id="graph-svg" viewBox="0 0 480 460" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="graph-tooltip" id="graph-tooltip"></div>
+      <div class="graph-label">click any node to traverse · the graph is the product</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MESSAGING AUDIT -->
+<section class="sec" id="messaging">
+  <div class="sec-inner">
+    <div class="sec-kicker">Messaging Audit</div>
+    <h2 class="sec-h">Where the current copy leaves value on the table</h2>
+    <p class="sec-sub">Developer-facing copy has one job: make the right thing feel obvious. These rewrites tighten the signal-to-noise ratio on Neo4j's highest-traffic moments.</p>
+
+    <div class="audit-grid">
+
+      <!-- Card 1 -->
+      <div class="audit-item">
+        <div class="audit-label">
+          <span class="audit-label-text">Homepage hero · primary headline</span>
+          <span class="audit-label-badge">Developer trust</span>
+        </div>
+        <div class="audit-tabs">
+          <button class="atab active" onclick="switchTab(this,'a1','before')">Before</button>
+          <button class="atab" onclick="switchTab(this,'a1','after')">After</button>
+        </div>
+        <div class="audit-content" id="a1-before">
+          <div class="audit-tag tag-before">Current</div>
+          <p class="audit-copy">"The Graph Intelligence Platform That Transforms Data Into Knowledge"</p>
+          <p class="audit-note">// category claim, not a developer hook. "transforms" is vague.</p>
+        </div>
+        <div class="audit-content audit-hidden" id="a1-after">
+          <div class="audit-tag tag-after">Rewrite</div>
+          <p class="audit-copy">"Your AI agents hallucinate because they can't see connections. Neo4j gives them the memory to reason, not just retrieve."</p>
+          <p class="audit-note">// leads with the developer's pain, not the product category. grounds the value in the actual problem GraphRAG solves.</p>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="audit-item">
+        <div class="audit-label">
+          <span class="audit-label-text">GraphRAG page · opening value prop</span>
+          <span class="audit-label-badge">Technical credibility</span>
+        </div>
+        <div class="audit-tabs">
+          <button class="atab active" onclick="switchTab(this,'a2','before')">Before</button>
+          <button class="atab" onclick="switchTab(this,'a2','after')">After</button>
+        </div>
+        <div class="audit-content" id="a2-before">
+          <div class="audit-tag tag-before">Current</div>
+          <p class="audit-copy">"GraphRAG covers a set of advanced techniques for GenAI applications that improve quality and explainability of answers."</p>
+          <p class="audit-note">// accurate but passive. reads like a dictionary entry. doesn't tell you why to care right now.</p>
+        </div>
+        <div class="audit-content audit-hidden" id="a2-after">
+          <div class="audit-tag tag-after">Rewrite</div>
+          <p class="audit-copy">"Basic RAG finds the closest document. GraphRAG finds the path between what you asked and what actually matters. That difference is why Neo4j exists in your agent stack."</p>
+          <p class="audit-note">// contrast frame. "path" is graph-native language. ends with why Neo4j specifically, not graphs generically.</p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="audit-item">
+        <div class="audit-label">
+          <span class="audit-label-text">Integration ecosystem · LangChain/LlamaIndex page</span>
+          <span class="audit-label-badge">Ecosystem narrative</span>
+        </div>
+        <div class="audit-tabs">
+          <button class="atab active" onclick="switchTab(this,'a3','before')">Before</button>
+          <button class="atab" onclick="switchTab(this,'a3','after')">After</button>
+        </div>
+        <div class="audit-content" id="a3-before">
+          <div class="audit-tag tag-before">Current</div>
+          <p class="audit-copy">"Neo4j integrates with LangChain, LlamaIndex, and other agent frameworks via MCP servers and native adapters."</p>
+          <p class="audit-note">// feature list framed as infrastructure. doesn't tell the developer what they gain in their existing workflow.</p>
+        </div>
+        <div class="audit-content audit-hidden" id="a3-after">
+          <div class="audit-tag tag-after">Rewrite</div>
+          <p class="audit-copy">"Keep your LangChain or LlamaIndex agent exactly as it is. Drop in Neo4j as the memory layer. Your agent goes from stateless to something that actually learns between sessions."</p>
+          <p class="audit-note">// meets the developer where they are. "drop in" reduces perceived switching cost. "stateless to something that learns" is the concrete before/after.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MARKET VIEW -->
+<section class="sec" id="market">
+  <div class="sec-inner">
+    <div class="sec-kicker">Market Positioning</div>
+    <h2 class="sec-h">Where Neo4j actually wins, and where the story gets muddied</h2>
+    <p class="sec-sub">The vector database wave created a crowded middle. This is a framework for where Neo4j's narrative should take the high ground versus where it's currently fighting on the wrong terms.</p>
+
+    <div class="market-grid">
+      <div class="market-card">
+        <div class="mc-icon" style="background:var(--redd);border:1px solid rgba(240,97,76,.2);">⚡</div>
+        <div class="mc-label">Competitor category</div>
+        <div class="mc-title">Vector-first stores</div>
+        <div class="mc-desc">Pinecone, Weaviate, Qdrant. Optimized for semantic similarity at speed. Based on public documentation and developer community signals, they appear to have limitations when use cases require multi-hop relationship reasoning. Neo4j tends to have an advantage in those scenarios, though direct comparisons depend heavily on the specific workload.</div>
+      </div>
+      <div class="market-card primary">
+        <div class="mc-icon" style="background:var(--acd);border:1px solid rgba(0,196,196,.2);">◈</div>
+        <div class="mc-label">Neo4j's strongest ground</div>
+        <div class="mc-title">Graph-native reasoning layer</div>
+        <div class="mc-desc">Neo4j tends to have a clear advantage when the use case requires multi-hop relationship traversal: relationships are first-class citizens in the storage model, not derived columns. The hypothesis is that this structural difference matters most when agents need to reason across connected entities, not just retrieve similar chunks. Worth validating through competitive evals.</div>
+      </div>
+      <div class="market-card">
+        <div class="mc-icon" style="background:var(--ac2d);border:1px solid rgba(1,139,251,.2);">⬡</div>
+        <div class="mc-label">Adjacent category</div>
+        <div class="mc-title">Multi-model databases</div>
+        <div class="mc-desc">MongoDB, Postgres extensions, Cosmos DB. These add graph capabilities on top of a different primary storage model. Based on public benchmarks and community discussions, performance appears to degrade at high graph depth and schema complexity, though this likely varies by workload. Not a blanket claim, more of a "worth testing at your scale."</div>
+      </div>
+    </div>
+
+    <div class="market-grid" style="margin-bottom:0;">
+      <div class="market-card">
+        <div class="mc-icon" style="background:var(--purd);border:1px solid rgba(167,139,250,.2);">⊛</div>
+        <div class="mc-label">Messaging trap to avoid</div>
+        <div class="mc-title">The "better RAG" frame</div>
+        <div class="mc-desc">When Neo4j markets itself as "RAG but better," it cedes the framing to vector databases and argues on their terms. The stronger frame: vector databases retrieve chunks. Neo4j enables reasoning. These are different jobs.</div>
+      </div>
+      <div class="market-card">
+        <div class="mc-icon" style="background:var(--ambd);border:1px solid rgba(245,166,35,.2);">◉</div>
+        <div class="mc-label">Underplayed asset</div>
+        <div class="mc-title">84 Fortune 100 relationships</div>
+        <div class="mc-desc">This stat is buried in footnotes. It should be primary social proof in the AI narrative: these aren't greenfield experiments, they're the world's largest organizations trusting Neo4j to understand their most connected data.</div>
+      </div>
+      <div class="market-card">
+        <div class="mc-icon" style="background:var(--grnd);border:1px solid rgba(34,214,142,.2);">⟐</div>
+        <div class="mc-label">Emerging opportunity</div>
+        <div class="mc-title">Agent memory infrastructure</div>
+        <div class="mc-desc">The neo4j-agent-memory library is genuinely differentiated, supports 8+ frameworks, and solves a problem every production agent team hits. It's currently a Labs project. It deserves first-party narrative treatment.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ENABLEMENT SYSTEM -->
+<section class="sec" id="enablement">
+  <div class="sec-inner">
+    <div class="sec-kicker">Sales Enablement Infrastructure</div>
+    <h2 class="sec-h">A system the field actually uses, not a deck graveyard</h2>
+    <p class="sec-sub">The gap between a good product and a field that can sell it is almost always an asset design problem. What follows is an illustrative structure for how I'd approach building Neo4j's AI capabilities enablement from scratch, based on public documentation, community discussions, and the job description's stated priorities.</p>
+
+    <div class="enablement-grid">
+      <div class="en-card">
+        <div class="en-num">01</div>
+        <div class="en-h">First-call discovery deck</div>
+        <div class="en-desc">Structured around surfacing where the buyer's current RAG setup is breaking down, rather than opening with Neo4j's capabilities. The goal is to find the gap before filling it.</div>
+        <div class="en-items">
+          <div class="en-item">Opens with the buyer's pain (hallucination rates, query limitations) rather than product history</div>
+          <div class="en-item">Segment-specific proof points across financial services, fraud, supply chain, life sciences</div>
+          <div class="en-item">A side-by-side showing how graph traversal handles a relationship query that SQL struggles to express</div>
+          <div class="en-item">AuraDB free trial CTA tied to a concrete time-to-value expectation (Neo4j's own 5-5-5 framing)</div>
+        </div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">02</div>
+        <div class="en-h">GraphRAG vs vector-only battlecard</div>
+        <div class="en-desc">A single-page field resource covering what appear to be the most common objection patterns in GraphRAG evaluations, based on public community discussions and competitive signals. The actual objection frequency would need to be validated with the field team.</div>
+        <div class="en-items">
+          <div class="en-item">Performance framing: when to expect traversal advantages vs. embedding retrieval, with the caveat that it's workload-dependent</div>
+          <div class="en-item">When to recommend hybrid approaches: semantic similarity for chunk retrieval, graph for relationship reasoning</div>
+          <div class="en-item">Integration talking points for buyers already using LangChain or LlamaIndex</div>
+          <div class="en-item">Citable third-party signals: Gartner "high impact" designation (Dec 2024), $325M Series F</div>
+        </div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">03</div>
+        <div class="en-h">Integration ecosystem talk track</div>
+        <div class="en-desc">A modular structure that lets sellers pull the relevant connector story without needing to memorize the full integration list. Organized by buyer's existing stack rather than by Neo4j's product taxonomy.</div>
+        <div class="en-items">
+          <div class="en-item">LangChain track: agent memory, graph retrieval, checkpoint persistence options</div>
+          <div class="en-item">Snowflake track: graph analytics accessible via SQL from the Data Cloud (documented publicly)</div>
+          <div class="en-item">Databricks track: validated partner solution status and what that means for enterprise buyers</div>
+          <div class="en-item">MCP track: natural language to Cypher via the Neo4j MCP server, for teams evaluating AI agents</div>
+        </div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">04</div>
+        <div class="en-h">Discovery question bank</div>
+        <div class="en-desc">Questions organized by the use-case signal they're designed to surface, not by product feature. Helps an SE find where the graph opportunity is buried inside a broader data modernization conversation.</div>
+        <div class="en-items">
+          <div class="en-item">Fraud and risk: how do you currently trace transactions across multiple entity hops?</div>
+          <div class="en-item">Knowledge management: when a document references another entity, can your system follow that connection?</div>
+          <div class="en-item">Supply chain: how many dependency levels deep can your current system model a disruption?</div>
+          <div class="en-item">Customer 360: if a customer appears in three systems with slightly different names, how do you resolve that?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OBJECTION HANDLER -->
+<section class="sec" id="objections">
+  <div class="sec-inner">
+    <div class="sec-kicker">Competitive Objection Handling</div>
+    <h2 class="sec-h">Likely objections, and how I'd think about handling them</h2>
+    <p class="sec-sub">Based on public Neo4j community discussions, G2 reviews, developer forums, and competitor messaging, these appear to be the objections that surface most often in technical evaluations. The actual frequency and framing would need to be calibrated with the field team.</p>
+
+    <div class="obj-list">
+      <div class="obj-card" id="obj1">
+        <button class="obj-trigger" onclick="toggleObj('obj1')">
+          <span class="obj-q">"We already have a vector database. GraphRAG sounds like extra infrastructure."</span>
+          <span class="obj-arrow">▾</span>
+        </button>
+        <div class="obj-answer">
+          <div class="obj-answer-inner">
+            <span class="obj-tag tag-tc">Positioning</span>
+            <p class="obj-response">
+              <strong>The instinct here is to redirect rather than argue.</strong> Vector databases are strong at finding semantically similar chunks. Where they appear to have limitations, based on public documentation and community discussion, is when the answer requires traversing relationships across entities: "who knows who," "what depends on what," "what sequence of events led here." A useful reframe might be: "Neo4j isn't here to replace your vector store. It's for the questions your vector store physically cannot answer." A discovery question worth testing: "When your agent needs to trace a connection across multiple data entities, what does it return today?" Whether that lands well would need to be validated with real buyers.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="obj-card" id="obj2">
+        <button class="obj-trigger" onclick="toggleObj('obj2')">
+          <span class="obj-q">"Cypher has a learning curve. My team knows SQL."</span>
+          <span class="obj-arrow">▾</span>
+        </button>
+        <div class="obj-answer">
+          <div class="obj-answer-inner">
+            <span class="obj-tag tag-arch">Architecture</span>
+            <p class="obj-response">
+              <strong>This seems like a real barrier worth addressing early in the trial, not at the objection stage.</strong> Based on Neo4j's public developer documentation, there are a few paths that reduce the Cypher learning curve: the official MCP server exposes natural language query execution, so agents can generate queries without developers writing Cypher directly. The Snowflake integration surfaces graph analytics via SQL for data teams. And as of late 2025, Neo4j added AI functions into the Cypher query language itself, which changes the learning curve somewhat. Whether any of these paths fully address the objection in a real evaluation, I honestly can't say without seeing how buyers actually respond to them in context.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="obj-card" id="obj3">
+        <button class="obj-trigger" onclick="toggleObj('obj3')">
+          <span class="obj-q">"Memgraph / Amazon Neptune offers similar graph capabilities for less."</span>
+          <span class="obj-arrow">▾</span>
+        </button>
+        <div class="obj-answer">
+          <div class="obj-answer-inner">
+            <span class="obj-tag tag-comp">Competitive</span>
+            <p class="obj-response">
+              <strong>Worth unpacking what "similar" means for their specific workload.</strong> For basic graph storage and traversal, the capability gap between Neo4j and alternatives has likely narrowed. Where Neo4j appears to have a clearer advantage is in the AI layer on top: the GraphRAG Python package, agent memory library, natural language to Cypher tooling, and a documented integration ecosystem across LangChain, LlamaIndex, CrewAI, Google ADK, and others. That breadth is publicly verifiable. Whether it matters for a specific buyer depends on whether they're evaluating for a simple graph use case or building production AI systems on top of it. Those are different evaluations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="obj-card" id="obj4">
+        <button class="obj-trigger" onclick="toggleObj('obj4')">
+          <span class="obj-q">"AuraDB pricing is unpredictable at scale."</span>
+          <span class="obj-arrow">▾</span>
+        </button>
+        <div class="obj-answer">
+          <div class="obj-answer-inner">
+            <span class="obj-tag tag-price">Pricing</span>
+            <p class="obj-response">
+              <strong>Validate the concern before defending the model.</strong> G2 reviews mention cost predictability as a friction point, so this isn't a hypothetical. AuraDB pricing is instance-based rather than query-volume-based, which is worth explaining clearly because it's not intuitive coming from most SaaS tools. A useful comparison to run with the buyer: total cost including engineering time and operational overhead for self-managed vs. AuraDB's managed model. Whether that comparison favors AuraDB depends on their team size and ops capacity. I wouldn't assume it's always a win without running the numbers with the specific buyer.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DEVELOPER NARRATIVE -->
+<section class="sec" id="developer">
+  <div class="sec-inner">
+    <div class="sec-kicker">Developer GTM Architecture</div>
+    <h2 class="sec-h">An illustrative narrative arc from "curious" to "shipped in production"</h2>
+    <p class="sec-sub">Based on public Neo4j documentation, GraphAcademy, developer blog content, and community patterns, this is how I'd sketch the developer journey stages and what enablement each stage might need. The actual conversion points and drop-off patterns would need to be validated with internal product and growth data.</p>
+
+    <div class="dn-grid">
+      <div class="dn-left">
+        <div class="dn-stages">
+          <div class="stage active" onclick="selectStage(this,'stage-awareness')">
+            <div class="stage-num">1</div>
+            <div class="stage-text">
+              <div class="stage-title">Discovery: "Why graphs?"</div>
+              <div class="stage-sub">Developer encounters a hallucination problem or a query that can't be expressed in SQL. Neo4j should be the answer to that search.</div>
+            </div>
+          </div>
+          <div class="stage" onclick="selectStage(this,'stage-trial')">
+            <div class="stage-num">2</div>
+            <div class="stage-text">
+              <div class="stage-title">Trial: "Does this actually work?"</div>
+              <div class="stage-sub">AuraDB free tier, fast data import, first Cypher query that surfaces something they couldn't easily do before. The speed of that first "aha" moment matters a lot for developer-led adoption.</div>
+            </div>
+          </div>
+          <div class="stage" onclick="selectStage(this,'stage-build')">
+            <div class="stage-num">3</div>
+            <div class="stage-text">
+              <div class="stage-title">Build: "How do I connect this to my stack?"</div>
+              <div class="stage-sub">LangChain or LlamaIndex integration, agent memory library, MCP server. The framework they already use should have a Neo4j path.</div>
+            </div>
+          </div>
+          <div class="stage" onclick="selectStage(this,'stage-production')">
+            <div class="stage-num">4</div>
+            <div class="stage-text">
+              <div class="stage-title">Production: "How do I scale and justify this?"</div>
+              <div class="stage-sub">Infinigraph, enterprise deployment options, Snowflake/Databricks connectors for the data team. Security, audit, ACID guarantees.</div>
+            </div>
+          </div>
+          <div class="stage" onclick="selectStage(this,'stage-champion')">
+            <div class="stage-num">5</div>
+            <div class="stage-text">
+              <div class="stage-title">Champion: "How do I sell this internally?"</div>
+              <div class="stage-sub">Business case templates, ROI framing (Neo4j commissioned a Forrester TEI study, published publicly), executive briefings, GraphAcademy certification for the team.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dn-right" id="stage-detail">
+        <div class="dn-detail-tag" id="stage-detail-tag">Stage 1: Discovery</div>
+        <div class="dn-detail-h" id="stage-detail-h">Make Neo4j the obvious answer to "why is my LLM wrong"</div>
+        <div class="dn-detail-body" id="stage-detail-body">The developer entering this stage is frustrated: their RAG pipeline returns the right document but the wrong answer. Or their agent can't trace a chain of causality across their dataset. Based on the volume of "GraphRAG vs RAG" content Neo4j publishes, this appears to be the primary acquisition moment they're trying to own.</div>
+        <div class="dn-detail-assets" id="stage-detail-assets">
+          <div class="asset-row"><span class="badge">Blog</span> "Why your RAG hallucinates: the missing relationship layer"</div>
+          <div class="asset-row"><span class="badge grn">Demo</span> GraphRAG vs vector-only: same question, different answers</div>
+          <div class="asset-row"><span class="badge pur">Cypher</span> 3-line query that would take 40 lines of SQL joins</div>
+          <div class="asset-row"><span class="badge amb">GraphAcademy</span> Free GenAI course with AuraDB trial built in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WIN/LOSS -->
+<section class="sec" id="winloss">
+  <div class="sec-inner">
+    <div class="sec-kicker">Win/Loss Signal Analysis</div>
+    <h2 class="sec-h">Hypotheses to validate through customer interviews</h2>
+    <p class="sec-sub">Drawn from public G2 reviews, developer forums, Neo4j community discussions, and competitor positioning signals. These are inferences, not confirmed deal data. The actual patterns would need to be stress-tested with internal sales and CS teams.</p>
+
+    <div class="wl-grid">
+      <div class="wl-card">
+        <div class="wl-header">
+          <div class="wl-title">Likely win conditions</div>
+          <div class="wl-badge win">Where Neo4j appears strong</div>
+        </div>
+        <div class="wl-pattern">
+          <div class="wl-row">
+            <div class="dot-win"></div>
+            <span><strong>Multi-hop query complexity.</strong> When the evaluation question requires relationship traversal across entities, vector-only alternatives appear to struggle. Hypothesis: these deals move faster once the technical team runs a side-by-side comparison. Needs validation.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-win"></div>
+            <span><strong>Enterprise credibility signal.</strong> The Fortune 100 usage figure (stated on neo4j.com) and the $325M Series F (public) appear to matter to risk-averse buyers evaluating a long-term infrastructure bet.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-win"></div>
+            <span><strong>Existing framework investment.</strong> Hypothesis: when a buyer already uses LangChain or LlamaIndex, the documented Neo4j integration path reduces the perceived switching cost. Whether this actually holds in evaluations is worth asking the field.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-win"></div>
+            <span><strong>Fraud and risk use cases.</strong> Graph traversal appears central to this category by definition, not just by preference. These are likely easier deals to make the technical case in.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wl-card">
+        <div class="wl-header">
+          <div class="wl-title">Hypotheses about where deals slip</div>
+          <div class="wl-badge loss">To validate with internal data</div>
+        </div>
+        <div class="wl-pattern">
+          <div class="wl-row">
+            <div class="dot-loss"></div>
+            <span><strong>Cypher as a barrier to trial completion.</strong> G2 reviews and community forums mention the query language learning curve. Hypothesis: developer trials stall here more than they stall anywhere else. If true, the fix is messaging, not product.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-loss"></div>
+            <span><strong>Time-to-first-result gap.</strong> Vector databases can be running in an afternoon. Hypothesis: Neo4j's current onboarding path requires more intentional guidance for simple use cases, which creates drop-off before the value becomes visible.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-loss"></div>
+            <span><strong>Pricing model clarity.</strong> G2 reviews flag cost predictability as a concern. Hypothesis: buyers who don't understand the instance-based model default to simpler-seeming alternatives. Worth investigating whether this is a pricing comms problem or a structural one.</span>
+          </div>
+          <div class="wl-row">
+            <div class="dot-loss"></div>
+            <span><strong>PLG to sales handoff friction.</strong> Hypothesis: developer-led trials that don't connect cleanly to a commercial motion fall through the cracks. This is a common pattern in developer tools; worth confirming whether it applies here.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-bar">
+      <div class="insight-icon">◈</div>
+      <div class="insight-text">
+        <strong>Program hypothesis:</strong> A structured win/loss cadence capturing deal outcomes by segment (fraud/risk, knowledge management, supply chain, customer 360) and by entry point (developer-led trial vs. enterprise inbound) would probably reveal that the Cypher friction hypothesis and the PLG handoff hypothesis are the two highest-leverage problems. But that's a guess based on public signals. The actual finding might be something entirely different, which is the whole point of running the program.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- WHAT I LEARNED -->
+<section class="sec" id="learned">
+  <div class="sec-inner">
+    <div class="sec-kicker">Research Notes</div>
+    <h2 class="sec-h">What this analysis is actually based on</h2>
+    <p class="sec-sub">Everything in this document comes from publicly available sources: neo4j.com, the developer documentation, GitHub repositories, G2 reviews, the GraphAcademy course catalog, community forums, and public announcements. I have not used AuraDB, completed a GraphAcademy course, or built anything with Neo4j. That context matters for how to read this work.</p>
+
+    <div class="enablement-grid">
+      <div class="en-card">
+        <div class="en-num">01</div>
+        <div class="en-h">The agent memory library caught my attention more than I expected</div>
+        <div class="en-desc">Going through the public documentation, I expected the GraphRAG Python package to be the clearest AI differentiator. The agent memory library, which appears to support multiple agent frameworks based on the GitHub repo, felt like it addressed a problem every production agent team would actually hit. Its current positioning under Neo4j Labs gave me the impression it's treated as experimental. Whether that's intentional or an opportunity, I can't say without internal context.</div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">02</div>
+        <div class="en-h">The integration surface is well-documented but hard to navigate as an outsider</div>
+        <div class="en-desc">There is public documentation for LangChain, LlamaIndex, MCP servers, Snowflake, Databricks, and more. Finding the right starting point for a specific persona took longer than it should have, even for someone actively looking. A developer who isn't sure whether Neo4j fits their stack might not have the patience to find the right entry point. That felt like a messaging and navigation problem worth investigating, not a product gap.</div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">03</div>
+        <div class="en-h">The Cypher friction hypothesis came from community signals, not personal experience</div>
+        <div class="en-desc">I did not write any Cypher or use AuraDB. The learning curve observation in the objections and win/loss sections is drawn from G2 reviews, developer forum discussions, and the fact that Neo4j has invested heavily in natural language to Cypher tooling, which suggests they know it's a barrier. That's inference from public signals, not firsthand experience. It should be treated accordingly.</div>
+      </div>
+      <div class="en-card">
+        <div class="en-num">04</div>
+        <div class="en-h">What would actually change this analysis</div>
+        <div class="en-desc">Running a real GraphRAG pipeline. Talking to a developer who chose Neo4j over a vector database and asking them the actual decision factors. Seeing internal win/loss data. Sitting in on a first call. Any of those would sharpen or contradict the hypotheses here significantly. This document is a starting point, not a finished picture.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- OTHER WORK -->
+<section class="sec" id="other">
+  <div class="sec-inner">
+    <div class="sec-kicker">Other Relevant Work</div>
+    <h2 class="sec-h">Proof of work, across technical and enterprise contexts</h2>
+    <p class="sec-sub">Selected work across developer tools, data infrastructure, and enterprise GTM. Chosen for relevance to the Neo4j problem space.</p>
+
+    <div class="ow-grid">
+      <a href="https://bhanuexcalibur.github.io/Continuous/" target="_blank" class="ow-card">
+        <div class="ow-co">Continuous</div>
+        <div class="ow-role">Developer Platform · GTM Positioning</div>
+        <div class="ow-desc">Positioning architecture for a developer-first infrastructure company. Covers messaging hierarchy, ICP segmentation, and how to earn trust with a technical audience before asking for a demo.</div>
+        <div class="ow-arrow">View work <span>→</span></div>
+      </a>
+      <a href="https://bhanuexcalibur.github.io/Canonical/" target="_blank" class="ow-card">
+        <div class="ow-co">Canonical</div>
+        <div class="ow-role">Enterprise OS · Messaging Rewrite</div>
+        <div class="ow-desc">Copy audit and messaging rewrite for Canonical's enterprise Ubuntu narrative. Before/after analysis of how to communicate infrastructure value to a skeptical technical buyer without losing credibility.</div>
+        <div class="ow-arrow">View work <span>→</span></div>
+      </a>
+      <a href="https://bhanuexcalibur.github.io/Veeva/" target="_blank" class="ow-card">
+        <div class="ow-co">Veeva</div>
+        <div class="ow-role">Enterprise SaaS · Sales Enablement</div>
+        <div class="ow-desc">Enablement infrastructure for a vertical SaaS company with a complex sales motion. Covers first-call decks, discovery frameworks, and how to build assets that scale across a global field team.</div>
+        <div class="ow-arrow">View work <span>→</span></div>
+      </a>
+      <a href="https://bhanuexcalibur.github.io/Shippo/" target="_blank" class="ow-card">
+        <div class="ow-co">Shippo</div>
+        <div class="ow-role">Developer API · Integration Narrative</div>
+        <div class="ow-desc">GTM positioning for a developer API product with a broad integration ecosystem. Directly relevant to Neo4j's challenge of making "we connect to everything" feel like a coherent narrative rather than a list.</div>
+        <div class="ow-arrow">View work <span>→</span></div>
+      </a>
+      <a href="https://bhanuexcalibur.github.io/Stripe/" target="_blank" class="ow-card">
+        <div class="ow-co">Stripe</div>
+        <div class="ow-role">Developer Infrastructure · Competitive PMM</div>
+        <div class="ow-desc">Competitive positioning and messaging for a complex developer-facing product. Covers how to translate deeply technical capabilities into a narrative that works across developer, business, and executive audiences simultaneously.</div>
+        <div class="ow-arrow">View work <span>→</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<footer class="footer">
+  <div class="footer-i">
+    <div class="footer-brand">
+      bhanu <b>excalibur</b> · product marketing
+    </div>
+    <div class="footer-links">
+      <a href="https://linkedin.com/in/bhanuexcalibur" target="_blank" class="fl">LinkedIn</a>
+      <a href="https://bhanuexcalibur.github.io" target="_blank" class="fl">Portfolio</a>
+      <a href="mailto:bhanukumar0902@gmail.com" class="fl">Email</a>
+      <a href="https://drive.google.com/file/d/1bhmSp-T24a-7lkrybnNcMJETjWK0jlMi/view" target="_blank" class="fl primary">Resume</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===== READING BAR ===== */
+window.addEventListener('scroll',()=>{
+  const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('rbar').style.width=p+'%';
+},{passive:true});
+
+/* ===== HAMBURGER ===== */
+document.getElementById('hamburger').addEventListener('click',function(){
+  document.getElementById('navlinks').classList.toggle('open');
+});
+
+/* ===== AUDIT TABS ===== */
+function switchTab(btn,id,panel){
+  const item=btn.closest('.audit-item');
+  item.querySelectorAll('.atab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  item.querySelectorAll('.audit-content').forEach(c=>{
+    c.classList.add('audit-hidden');
+  });
+  document.getElementById(id+'-'+panel).classList.remove('audit-hidden');
+}
+
+/* ===== OBJECTION TOGGLE ===== */
+function toggleObj(id){
+  const card=document.getElementById(id);
+  const wasOpen=card.classList.contains('open');
+  document.querySelectorAll('.obj-card').forEach(c=>c.classList.remove('open'));
+  if(!wasOpen)card.classList.add('open');
+}
+
+/* ===== DEVELOPER STAGE DETAIL ===== */
+const stageData={
+  'stage-awareness':{
+    tag:'Stage 1: Discovery',
+    h:'Make Neo4j the obvious answer to "why is my LLM wrong"',
+    body:'The developer entering this stage is frustrated: their RAG pipeline returns the right document but the wrong answer. Or their agent cannot trace a chain of causality across their dataset. Neo4j needs to own this search moment with targeted developer content.',
+    assets:[
+      {b:'Blog',bc:'',t:'"Why your RAG hallucinates: the missing relationship layer"'},
+      {b:'Demo',bc:'grn',t:'GraphRAG vs vector-only: same question, different answers'},
+      {b:'Cypher',bc:'pur',t:'3-line query that would take 40 lines of SQL joins'},
+      {b:'GraphAcademy',bc:'amb',t:'Free GenAI course with AuraDB trial built in'}
+    ]
+  },
+  'stage-trial':{
+    tag:'Stage 2: Trial',
+    h:'The first "aha" moment has to happen before attention wanders',
+    body:'Neo4j publishes explicit guidance around fast time-to-value in AuraDB trials. Based on general developer onboarding patterns and community feedback, the first meaningful result is the conversion event: the developer needs to find something they could not easily get from any other tool before their interest drifts. Whether the current trial experience delivers that quickly enough is worth investigating with drop-off data.',
+    assets:[
+      {b:'Import',bc:'grn',t:'Low-friction CSV import to AuraDB with schema inference'},
+      {b:'Demo',bc:'',t:'Preloaded fraud detection graph: live traversal in the browser'},
+      {b:'Query',bc:'pur',t:'Natural language to Cypher via Aura Workspace (publicly documented)'},
+      {b:'Community',bc:'amb',t:'Discord with a dedicated first-graph channel and live help'}
+    ]
+  },
+  'stage-build':{
+    tag:'Stage 3: Build',
+    h:'Meet them in the framework they already know',
+    body:'The biggest friction point here is the implicit ask to change how someone\'s agent is architectured. The framing that seems most likely to reduce that friction, based on how Neo4j positions its integration docs, is: "keep your existing agent framework, add Neo4j as the memory and reasoning layer." Whether that framing actually lands would need to be tested with real developers.',
+    assets:[
+      {b:'Code',bc:'grn',t:'LangChain agent memory integration (documented in Neo4j GitHub)'},
+      {b:'MCP',bc:'',t:'mcp-neo4j-cypher: natural language to graph without writing Cypher'},
+      {b:'LlamaIndex',bc:'pur',t:'Neo4jVectorStore and graph retriever as agent tools (public docs)'},
+      {b:'CrewAI',bc:'amb',t:'Multi-agent shared memory backed by a Neo4j graph (community examples)'}
+    ]
+  },
+  'stage-production':{
+    tag:'Stage 4: Production',
+    h:'Make the enterprise conversation about capability, not risk',
+    body:'The sales motion shifts here from developer to economic buyer. The narrative changes from "here is what you can build" to "here is what you are protected from." ACID guarantees, SOC 2 compliance, Infinigraph scale, and zero-ops via AuraDB are the proof points.',
+    assets:[
+      {b:'Infinigraph',bc:'grn',t:'100TB+ scale with ACID compliance, single logical graph'},
+      {b:'Snowflake',bc:'',t:'Graph Analytics in 3 lines of SQL from Snowflake Data Cloud'},
+      {b:'Databricks',bc:'pur',t:'Validated partner solution, no ETL pipeline required'},
+      {b:'Security',bc:'amb',t:'SOC 2, GDPR, RBAC, audit logging: enterprise checklist'}
+    ]
+  },
+  'stage-champion':{
+    tag:'Stage 5: Champion',
+    h:'Give the internal champion something they can actually send',
+    body:'The developer who believes in Neo4j needs tools to convince a CTO or CFO. Neo4j commissioned a Forrester Total Economic Impact study (published on their website) showing 417% ROI, which is a credible third-party anchor for the business case conversation. The PMM\'s job at this stage is to make that evidence feel relevant to the buyer\'s specific context, not just hand them a PDF.',
+    assets:[
+      {b:'TEI',bc:'grn',t:'Forrester Total Economic Impact study, 417% ROI (public, Neo4j website)'},
+      {b:'Exec',bc:'',t:'1-page business case framework: graph vs relational for AI agent accuracy'},
+      {b:'Cert',bc:'pur',t:'GraphAcademy team certification (free, publicly available)'},
+      {b:'Case',bc:'amb',t:'Segment-matched customer story for the buyer\'s industry'}
+    ]
+  }
+};
+
+function selectStage(el,stageId){
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  const d=stageData[stageId];
+  if(!d)return;
+  document.getElementById('stage-detail-tag').textContent=d.tag;
+  document.getElementById('stage-detail-h').textContent=d.h;
+  document.getElementById('stage-detail-body').textContent=d.body;
+  const ac=document.getElementById('stage-detail-assets');
+  ac.innerHTML='';
+  d.assets.forEach(a=>{
+    const row=document.createElement('div');
+    row.className='asset-row';
+    row.innerHTML=`<span class="badge ${a.bc}">${a.b}</span>${a.t}`;
+    ac.appendChild(row);
+  });
+}
+
+/* ===== KNOWLEDGE GRAPH HERO ===== */
+(function(){
+  const svg=document.getElementById('graph-svg');
+  const tooltip=document.getElementById('graph-tooltip');
+  const W=480,H=460;
+
+  const nodes=[
+    {id:'neo4j', x:240, y:230, r:24, label:'Neo4j', type:'core', info:'Graph Intelligence Platform'},
+    {id:'graphrag', x:130, y:120, r:16, label:'GraphRAG', type:'ai', info:'Reasoning over connected data'},
+    {id:'agents', x:350, y:110, r:16, label:'Agent Memory', type:'ai', info:'Graph-native memory for AI agents'},
+    {id:'mcp', x:400, y:260, r:14, label:'MCP', type:'integration', info:'Model Context Protocol server'},
+    {id:'langchain', x:360, y:360, r:14, label:'LangChain', type:'integration', info:'Native adapter: Neo4jAgentMemory'},
+    {id:'llamaindex', x:200, y:390, r:14, label:'LlamaIndex', type:'integration', info:'Neo4jVectorStore + TextToCypher'},
+    {id:'snowflake', x:90, y:330, r:13, label:'Snowflake', type:'partner', info:'Graph Analytics in 3 lines of SQL'},
+    {id:'databricks', x:70, y:210, r:13, label:'Databricks', type:'partner', info:'Validated partner solution'},
+    {id:'cypher', x:155, y:310, r:13, label:'Cypher', type:'core', info:'Declarative graph query language'},
+    {id:'aura', x:290, y:150, r:14, label:'AuraDB', type:'core', info:'Fully managed cloud database'},
+  ];
+
+  const edges=[
+    {s:'neo4j',t:'graphrag'},
+    {s:'neo4j',t:'agents'},
+    {s:'neo4j',t:'mcp'},
+    {s:'neo4j',t:'cypher'},
+    {s:'neo4j',t:'aura'},
+    {s:'graphrag',t:'langchain'},
+    {s:'agents',t:'langchain'},
+    {s:'agents',t:'llamaindex'},
+    {s:'mcp',t:'langchain'},
+    {s:'mcp',t:'llamaindex'},
+    {s:'neo4j',t:'snowflake'},
+    {s:'neo4j',t:'databricks'},
+    {s:'cypher',t:'snowflake'},
+    {s:'aura',t:'agents'},
+  ];
+
+  const colors={
+    core:'#00c4c4',
+    ai:'#a78bfa',
+    integration:'#22d68e',
+    partner:'#f5a623'
+  };
+
+  function getNode(id){return nodes.find(n=>n.id===id);}
+
+  // Draw edges
+  const edgeGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
+  edgeGroup.setAttribute('class','edges');
+  svg.appendChild(edgeGroup);
+
+  edges.forEach(e=>{
+    const a=getNode(e.s),b=getNode(e.t);
+    if(!a||!b)return;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);
+    line.setAttribute('x2',b.x);line.setAttribute('y2',b.y);
+    line.setAttribute('stroke','rgba(255,255,255,0.07)');
+    line.setAttribute('stroke-width','1');
+    line.setAttribute('data-s',e.s);line.setAttribute('data-t',e.t);
+    edgeGroup.appendChild(line);
+  });
+
+  // Draw nodes
+  const nodeGroup=document.createElementNS('http://www.w3.org/2000/svg','g');
+  nodeGroup.setAttribute('class','nodes');
+  svg.appendChild(nodeGroup);
+
+  nodes.forEach(n=>{
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.style.cursor='pointer';
+
+    // Glow
+    const glow=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    glow.setAttribute('cx',n.x);glow.setAttribute('cy',n.y);
+    glow.setAttribute('r',n.r+8);
+    glow.setAttribute('fill',colors[n.type]);
+    glow.setAttribute('opacity','0.06');
+    glow.setAttribute('class','node-glow');
+    g.appendChild(glow);
+
+    // Circle
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',n.x);c.setAttribute('cy',n.y);
+    c.setAttribute('r',n.r);
+    c.setAttribute('fill','rgba(10,11,15,0.95)');
+    c.setAttribute('stroke',colors[n.type]);
+    c.setAttribute('stroke-width',n.id==='neo4j'?'2':'1.5');
+    c.setAttribute('opacity',n.id==='neo4j'?'1':'0.7');
+    c.setAttribute('class','node-circle');
+    g.appendChild(c);
+
+    // Label
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',n.x);txt.setAttribute('y',n.y+n.r+14);
+    txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('font-size',n.id==='neo4j'?'11':'9.5');
+    txt.setAttribute('font-family','JetBrains Mono, monospace');
+    txt.setAttribute('fill',n.id==='neo4j'?colors[n.type]:'rgba(255,255,255,0.45)');
+    txt.setAttribute('letter-spacing','0.04em');
+    txt.textContent=n.label;
+    g.appendChild(txt);
+
+    // Pulse for core node
+    if(n.id==='neo4j'){
+      const pulse=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      pulse.setAttribute('cx',n.x);pulse.setAttribute('cy',n.y);
+      pulse.setAttribute('r',n.r);pulse.setAttribute('fill','none');
+      pulse.setAttribute('stroke',colors[n.type]);pulse.setAttribute('stroke-width','1');
+      pulse.setAttribute('opacity','0.4');
+      const anim=document.createElementNS('http://www.w3.org/2000/svg','animate');
+      anim.setAttribute('attributeName','r');anim.setAttribute('from',n.r);
+      anim.setAttribute('to',n.r+20);anim.setAttribute('dur','2.2s');
+      anim.setAttribute('repeatCount','indefinite');
+      const anim2=document.createElementNS('http://www.w3.org/2000/svg','animate');
+      anim2.setAttribute('attributeName','opacity');anim2.setAttribute('from','0.35');
+      anim2.setAttribute('to','0');anim2.setAttribute('dur','2.2s');
+      anim2.setAttribute('repeatCount','indefinite');
+      pulse.appendChild(anim);pulse.appendChild(anim2);
+      g.appendChild(pulse);
+    }
+
+    g.addEventListener('mouseenter',function(ev){
+      highlightNode(n.id);
+      tooltip.style.opacity='1';
+      const rect=svg.getBoundingClientRect();
+      const ph=document.querySelector('.hero-graph');
+      const pr=ph.getBoundingClientRect();
+      const sx=n.x/W*rect.width;
+      const sy=n.y/H*rect.height;
+      let tx=sx-pr.left+rect.left+10;
+      let ty=sy-pr.top+rect.top-36;
+      if(tx+160>pr.width)tx=sx-pr.left+rect.left-170;
+      tooltip.style.left=tx+'px';
+      tooltip.style.top=ty+'px';
+      tooltip.textContent=n.info;
+    });
+    g.addEventListener('mouseleave',function(){
+      resetGraph();
+      tooltip.style.opacity='0';
+    });
+    g.addEventListener('click',function(){
+      animateTraversal(n.id);
+    });
+
+    nodeGroup.appendChild(g);
+    n.el=g;
+    n.circleEl=c;
+    n.glowEl=glow;
+    n.txtEl=txt;
+  });
+
+  function getConnectedEdges(nodeId){
+    return edges.filter(e=>e.s===nodeId||e.t===nodeId);
+  }
+
+  function getConnectedNodes(nodeId){
+    const ids=new Set();
+    getConnectedEdges(nodeId).forEach(e=>{
+      if(e.s!==nodeId)ids.add(e.s);
+      if(e.t!==nodeId)ids.add(e.t);
+    });
+    return ids;
+  }
+
+  function highlightNode(nodeId){
+    const connected=getConnectedNodes(nodeId);
+    // Dim all
+    nodes.forEach(n=>{
+      const dim=n.id!==nodeId&&!connected.has(n.id);
+      n.circleEl.setAttribute('opacity',dim?'0.2':'1');
+      n.glowEl.setAttribute('opacity',dim?'0':'0.14');
+      n.txtEl.setAttribute('opacity',dim?'0.2':'1');
+    });
+    // Highlight edges
+    edgeGroup.querySelectorAll('line').forEach(l=>{
+      const s=l.getAttribute('data-s'),t=l.getAttribute('data-t');
+      const active=(s===nodeId||t===nodeId);
+      l.setAttribute('stroke',active?colors[getNode(s).type]||'rgba(0,196,196,0.6)':'rgba(255,255,255,0.04)');
+      l.setAttribute('stroke-width',active?'1.5':'1');
+      l.setAttribute('opacity',active?'0.8':'0.4');
+    });
+  }
+
+  function resetGraph(){
+    nodes.forEach(n=>{
+      n.circleEl.setAttribute('opacity',n.id==='neo4j'?'1':'0.7');
+      n.glowEl.setAttribute('opacity','0.06');
+      n.txtEl.setAttribute('opacity','1');
+      n.txtEl.setAttribute('fill',n.id==='neo4j'?colors[n.type]:'rgba(255,255,255,0.45)');
+    });
+    edgeGroup.querySelectorAll('line').forEach(l=>{
+      l.setAttribute('stroke','rgba(255,255,255,0.07)');
+      l.setAttribute('stroke-width','1');
+      l.setAttribute('opacity','1');
+    });
+  }
+
+  let traversalTimer=null;
+  function animateTraversal(startId){
+    if(traversalTimer)clearTimeout(traversalTimer);
+    const visited=new Set([startId]);
+    const queue=[startId];
+    let delay=0;
+    function pulse(nid,d){
+      traversalTimer=setTimeout(()=>{
+        highlightNode(nid);
+        setTimeout(()=>{
+          const connected=getConnectedNodes(nid);
+          connected.forEach(cid=>{
+            if(!visited.has(cid)){
+              visited.add(cid);
+              queue.push(cid);
+            }
+          });
+          const next=queue.shift();
+          if(next&&delay<2400){
+            delay+=320;
+            pulse(next,delay);
+          } else {
+            setTimeout(resetGraph,400);
+          }
+        },280);
+      },d);
+    }
+    pulse(startId,0);
+  }
+
+  // Auto-demo on load
+  setTimeout(()=>animateTraversal('neo4j'),500);
+  // Loop
+  setInterval(()=>animateTraversal('neo4j'),6000);
+})();
+</script>
+</body>
+</html>
